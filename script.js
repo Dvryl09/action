@@ -152,15 +152,14 @@ var defisBase = {
             "Choisis une musique sensuelle et danse pour ton/ta partenaire.",
             "Fais-lui un massage de la nuque pendant une minute.",
             "Donne-lui un baiser passionné de 20 secondes.",
-            "Laisse ton/ta partenaire te donner un défi de séduction.",
-            "Fais deviner à ton/ta partenaire où tu souhaites recevoir un bisou.",
-            "Décris ton rendez-vous intime idéal sans rien oublier de l'ambiance.",
-            "Fais une déclaration de désir en chuchotant.",
-            "Échangez un regard intense pendant 45 secondes sans parler.",
-            "Laisse ton/ta partenaire choisir une zone non intime pour un massage.",
-            "Fais trois compliments sensuels à ton/ta partenaire.",
-            "Propose un jeu de séduction que vous pourriez essayer ensemble.",
-Utilisez le code avec précaution.
+"Laisse ton/ta partenaire te donner un défi de séduction.",
+"Fais deviner à ton/ta partenaire où tu souhaites recevoir un bisou.",
+"Décris ton rendez-vous intime idéal sans rien oublier de l'ambiance.",
+"Fais une déclaration de désir en chuchotant.",
+"Échangez un regard intense pendant 45 secondes sans parler.",
+"Laisse ton/ta partenaire choisir une zone non intime pour un massage.",
+"Fais trois compliments sensuels à ton/ta partenaire.",
+"Propose un jeu de séduction que vous pourriez essayer ensemble.",
 "Embrasse ton/ta partenaire lentement pendant 45 secondes.",
 "Fais une petite danse de séduction en gardant le contact visuel.",
 "Demande à ton/ta partenaire ce qui lui ferait plaisir pour la suite de la soirée.",
@@ -244,193 +243,162 @@ verite: [
 "Si tu pouvais me demander n'importe quelle faveur intime ce soir sans refus possible, laquelle choisirais-tu ?"
 ]
 }
-
+};
 function majStatsPerso() {
-    var total = defisPerso.action.length + defisPerso.verite.length;
-    document.getElementById('custom-stats').textContent =
-        total + " défi(s) enregistré(s) (" + defisPerso.action.length + " Action, " + defisPerso.verite.length + " Vérité)";
+var total = defisPerso.action.length + defisPerso.verite.length;
+document.getElementById('custom-stats').textContent =
+total + " défi(s) enregistré(s) (" + defisPerso.action.length + " Action, " + defisPerso.verite.length + " Vérité)";
 }
-
 majStatsPerso();
-
 function ajouterJoueur() {
-    var input = document.getElementById('player-input');
-    var nom = input.value.trim();
-    if (nom !== "") {
-        joueurs.push(nom);
-        input.value = "";
-        afficherJoueurs();
-        input.focus();
-    }
+var input = document.getElementById('player-input');
+var nom = input.value.trim();
+if (nom !== "") {
+joueurs.push(nom);
+input.value = "";
+afficherJoueurs();
+input.focus();
 }
-
+}
 function supprimerJoueur(index) {
-    joueurs.splice(index, 1);
-    afficherJoueurs();
+joueurs.splice(index, 1);
+afficherJoueurs();
 }
-
 function afficherJoueurs() {
-    var liste = document.getElementById('player-list');
-    liste.innerHTML = "";
-    for (var i = 0; i < joueurs.length; i++) {
-        var tag = document.createElement('div');
-        tag.className = 'player-tag';
-        tag.innerHTML = joueurs[i] + ' <span onclick="supprimerJoueur(' + i + ')">×</span>';
-        liste.appendChild(tag);
-    }
+var liste = document.getElementById('player-list');
+liste.innerHTML = "";
+for (var i = 0; i < joueurs.length; i++) {
+var tag = document.createElement('div');
+tag.className = 'player-tag';
+tag.innerHTML = joueurs[i] + ' ×';
+liste.appendChild(tag);
 }
-
+}
 function ajouterDefiPerso() {
-    var type = document.getElementById('custom-type').value;
-    var input = document.getElementById('custom-text');
-    var texte = input.value.trim();
-
-    if (texte !== "") {
-        defisPerso[type].push(texte);
-        try {
-            localStorage.setItem('defis_couple_perso', JSON.stringify(defisPerso));
-        } catch (e) {}
-        input.value = "";
-        majStatsPerso();
-        input.focus();
-    }
+var type = document.getElementById('custom-type').value;
+var input = document.getElementById('custom-text');
+var texte = input.value.trim();
+if (texte !== "") {
+defisPerso[type].push(texte);
+try {
+localStorage.setItem('defis_couple_perso', JSON.stringify(defisPerso));
+} catch (e) {}
+input.value = "";
+majStatsPerso();
+input.focus();
 }
-
+}
 function effacerDefisPerso() {
-    if (confirm("Supprimer tous tes défis personnalisés enregistrés ?")) {
-        defisPerso = { action: new Array(), verite: new Array() };
-        try {
-            localStorage.removeItem('defis_couple_perso');
-        } catch (e) {}
-        majStatsPerso();
-    }
+if (confirm("Supprimer tous tes défis personnalisés enregistrés ?")) {
+defisPerso = { action: new Array(), verite: new Array() };
+try {
+localStorage.removeItem('defis_couple_perso');
+} catch (e) {}
+majStatsPerso();
 }
-
+}
 function obtenirPoolDefis(type) {
-    var mode = document.getElementById('categorie').value;
-    if (mode === 'perso_uniquement') {
-        return defisPerso[type];
-    } else {
-        return defisPerso[type].concat(defisBase[mode][type]);
-    }
+var mode = document.getElementById('categorie').value;
+if (mode === 'perso_uniquement') {
+return defisPerso[type];
+} else {
+return defisPerso[type].concat(defisBase[mode][type]);
 }
-
+}
 function commencerPartie() {
-    var inputRestant = document.getElementById('player-input');
-    if (inputRestant.value.trim() !== "") {
-        ajouterJoueur();
-    }
-
-    if (joueurs.length < 2) {
-        alert("Ajoute au moins 2 prénoms pour commencer !");
-        return;
-    }
-    var mode = document.getElementById('categorie').value;
-    if (mode === 'perso_uniquement' && (defisPerso.action.length === 0 || defisPerso.verite.length === 0)) {
-        alert("En mode 'Uniquement mes défis', ajoute au moins 1 Action et 1 Vérité !");
-        return;
-    }
-
-    indexJoueurActuel = 0;
-    dernierType = null;
-    defisDejaTires = { action: new Array(), verite: new Array() };
-
-    document.getElementById('setup-screen').style.display = 'none';
-    document.getElementById('game-screen').style.display = 'block';
-    document.getElementById('current-player').textContent = joueurs[indexJoueurActuel];
-    document.getElementById('spin-btn').textContent = "🎡 Tourner pour " + joueurs[indexJoueurActuel];
-    document.getElementById('next-hint').textContent = "Premier tour : hasard total";
-    document.getElementById('type-badge').style.display = 'none';
-    document.getElementById('affichage').textContent = "Tourne la roue pour découvrir ton gage !";
+var inputRestant = document.getElementById('player-input');
+if (inputRestant.value.trim() !== "") {
+ajouterJoueur();
 }
-
+if (joueurs.length < 2) {
+alert("Ajoute au moins 2 prénoms pour commencer !");
+return;
+}
+var mode = document.getElementById('categorie').value;
+if (mode === 'perso_uniquement' && (defisPerso.action.length === 0 || defisPerso.verite.length === 0)) {
+alert("En mode 'Uniquement mes défis', ajoute au moins 1 Action et 1 Vérité !");
+return;
+}
+indexJoueurActuel = 0;
+dernierType = null;
+defisDejaTires = { action: new Array(), verite: new Array() };
+document.getElementById('setup-screen').style.display = 'none';
+document.getElementById('game-screen').style.display = 'block';
+document.getElementById('current-player').textContent = joueurs[indexJoueurActuel];
+document.getElementById('spin-btn').textContent = "🎡 Tourner pour " + joueurs[indexJoueurActuel];
+document.getElementById('next-hint').textContent = "Premier tour : hasard total";
+document.getElementById('type-badge').style.display = 'none';
+document.getElementById('affichage').textContent = "Tourne la roue pour découvrir ton gage !";
+}
 function retourAccueil() {
-    document.getElementById('game-screen').style.display = 'none';
-    document.getElementById('setup-screen').style.display = 'block';
+document.getElementById('game-screen').style.display = 'none';
+document.getElementById('setup-screen').style.display = 'block';
 }
-
 function tournerRoue() {
-    if (enCoursDeRotation) return;
-    enCoursDeRotation = true;
-
-    var spinBtn = document.getElementById('spin-btn');
-    var badge = document.getElementById('type-badge');
-    var affichage = document.getElementById('affichage');
-    var wheel = document.getElementById('wheel');
-
-    spinBtn.disabled = true;
-    badge.style.display = 'none';
-    affichage.textContent = "La roue tourne...";
-
-    var resultatChoisi;
-    if (dernierType === 'action') {
-        resultatChoisi = 'verite';
-    } else if (dernierType === 'verite') {
-        resultatChoisi = 'action';
-    } else {
-        resultatChoisi = Math.random() < 0.5 ? 'action' : 'verite';
-    }
-    dernierType = resultatChoisi;
-
-    var margeSecurite = 15;
-    var decalageDansSegment = Math.floor(Math.random() * (90 - 2 * margeSecurite)) + margeSecurite;
-    var segmentPair = Math.random() < 0.5 ? 0 : 180;
-
-    var angleCible;
-    if (resultatChoisi === 'action') {
-        angleCible = segmentPair + decalageDansSegment;
-    } else {
-        angleCible = segmentPair + 90 + decalageDansSegment;
-    }
-
-    var angleFinalRoue = (360 - angleCible) % 360;
-    var positionActuelleMod = rotationActuelle % 360;
-    var deltaAngle = (angleFinalRoue - positionActuelleMod + 360) % 360;
-    var toursComplets = (Math.floor(Math.random() * 3) + 5) * 360;
-
-    rotationActuelle += toursComplets + deltaAngle;
-    wheel.style.transform = "rotate(" + rotationActuelle + "deg)";
-
-    setTimeout(function() {
-        afficherDefi(resultatChoisi);
-
-        indexJoueurActuel = (indexJoueurActuel + 1) % joueurs.length;
-        document.getElementById('current-player').textContent = joueurs[indexJoueurActuel];
-        spinBtn.textContent = "🎡 Tourner pour " + joueurs[indexJoueurActuel];
-
-        var prochainType = (dernierType === 'action') ? 'Vérité' : 'Action';
-        document.getElementById('next-hint').textContent = "Prochain tour : " + prochainType + " (alternance chic)";
-
-        spinBtn.disabled = false;
-        enCoursDeRotation = false;
-    }, 3200);
+if (enCoursDeRotation) return;
+enCoursDeRotation = true;
+var spinBtn = document.getElementById('spin-btn');
+var badge = document.getElementById('type-badge');
+var affichage = document.getElementById('affichage');
+var wheel = document.getElementById('wheel');
+spinBtn.disabled = true;
+badge.style.display = 'none';
+affichage.textContent = "La roue tourne...";
+var resultatChoisi;
+if (dernierType === 'action') {
+resultatChoisi = 'verite';
+} else if (dernierType === 'verite') {
+resultatChoisi = 'action';
+} else {
+resultatChoisi = Math.random() < 0.5 ? 'action' : 'verite';
 }
-
+dernierType = resultatChoisi;
+var margeSecurite = 15;
+var decalageDansSegment = Math.floor(Math.random() * (90 - 2 * margeSecurite)) + margeSecurite;
+var segmentPair = Math.random() < 0.5 ? 0 : 180;
+var angleCible;
+if (resultatChoisi === 'action') {
+angleCible = segmentPair + decalageDansSegment;
+} else {
+angleCible = segmentPair + 90 + decalageDansSegment;
+}
+var angleFinalRoue = (360 - angleCible) % 360;
+var positionActuelleMod = rotationActuelle % 360;
+var deltaAngle = (angleFinalRoue - positionActuelleMod + 360) % 360;
+var toursComplets = (Math.floor(Math.random() * 3) + 5) * 360;
+rotationActuelle += toursComplets + deltaAngle;
+wheel.style.transform = "rotate(" + rotationActuelle + "deg)";
+setTimeout(function() {
+afficherDefi(resultatChoisi);
+indexJoueurActuel = (indexJoueurActuel + 1) % joueurs.length;
+document.getElementById('current-player').textContent = joueurs[indexJoueurActuel];
+spinBtn.textContent = "🎡 Tourner pour " + joueurs[indexJoueurActuel];
+var prochainType = (dernierType === 'action') ? 'Vérité' : 'Action';
+document.getElementById('next-hint').textContent = "Prochain tour : " + prochainType + " (alternance chic)";
+spinBtn.disabled = false;
+enCoursDeRotation = false;
+}, 3200);
+}
 function afficherDefi(choix) {
-    var poolComplet = obtenirPoolDefis(choix);
-    var disponibles = poolComplet.filter(function(item) {
-        return defisDejaTires[choix].indexOf(item) === -1;
-    });
-
-    if (disponibles.length === 0) {
-        defisDejaTires[choix] = new Array();
-        disponibles = poolComplet;
-    }
-
-    var question = disponibles[Math.floor(Math.random() * disponibles.length)];
-    defisDejaTires[choix].push(question);
-
-    var badge = document.getElementById('type-badge');
-    var affichage = document.getElementById('affichage');
-
-    badge.style.display = 'inline-block';
-    if (choix === 'action') {
-        badge.textContent = 'ACTION';
-        badge.className = 'badge badge-action';
-    } else {
-        badge.textContent = 'VÉRITÉ';
-        badge.className = 'badge badge-verite';
-    }
-
-    affichage.textContent = question;
+var poolComplet = obtenirPoolDefis(choix);
+var disponibles = poolComplet.filter(function(item) {
+return defisDejaTires[choix].indexOf(item) === -1;
+});
+if (disponibles.length === 0) {
+defisDejaTires[choix] = new Array();
+disponibles = poolComplet;
+}
+var question = disponibles[Math.floor(Math.random() * disponibles.length)];
+defisDejaTires[choix].push(question);
+var badge = document.getElementById('type-badge');
+var affichage = document.getElementById('affichage');
+badge.style.display = 'inline-block';
+if (choix === 'action') {
+badge.textContent = 'ACTION';
+badge.className = 'badge badge-action';
+} else {
+badge.textContent = 'VÉRITÉ';
+badge.className = 'badge badge-verite';
+}
+affichage.textContent = question;
 }
